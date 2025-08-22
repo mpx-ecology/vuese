@@ -14,6 +14,7 @@ export interface AstResult {
   jsAst?: bt.File
   templateAst?: object
   styleSource?: string
+  isSetup?: boolean
   jsSource: string
   jsFilePath: string
   templateSource: string
@@ -26,7 +27,8 @@ export function sfcToAST(
 ): AstResult {
   const plugins = getBabelParserPlugins(babelParserPlugins)
   const sfc = parseComponent(source)
-  const res: AstResult = { jsFilePath: '', jsSource: '', templateSource: '', styleSource: '' }
+  const res: AstResult = { jsFilePath: '', jsSource: '', templateSource: '', styleSource: '', isSetup: !!sfc.scriptSetup }
+  sfc.script = sfc.script || sfc.scriptSetup
   if (sfc.script) {
     if (!sfc.script.content && sfc.script.src) {
       // Src Imports
@@ -45,9 +47,15 @@ export function sfcToAST(
     }
     res.sourceType = sfc.script.lang || 'js'
     res.jsSource = sfc.script.content || ''
+
+    // 当语言为ts时，支持ts解析, 限制在setup里
+    if (res.sourceType === 'ts' && res.isSetup) {
+      plugins.push('typescript')
+    }
     res.jsAst = babelParse(sfc.script.content, {
       sourceType: 'module',
       plugins
+      
     })
   }
   if (sfc.template) {

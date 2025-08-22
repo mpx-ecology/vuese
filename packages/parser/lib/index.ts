@@ -2,6 +2,7 @@ import { sfcToAST } from './sfcToAST'
 import type { AstResult } from './sfcToAST'
 import { scriptToAst } from './scriptToAST'
 import { parseJavascript, setOptionsLevel } from './parseJavascript'
+import { parseSetupJavascript } from './parseSetupJavascript';
 import { setTypedocProject } from './processTsType'
 import { parseTemplate } from './parseTemplate'
 import { CommentResult } from './jscomments'
@@ -11,6 +12,7 @@ import Typedoc from 'typedoc'
 
 export * from './sfcToAST'
 export * from './parseJavascript'
+export * from './parseSetupJavascript'
 export * from './parseTemplate'
 export * from './helper'
 export * from './jscomments'
@@ -265,7 +267,9 @@ export function parser(
   let helpCreateName = ''
   if (astRes.jsAst) {
     setOptionsLevel(0)
-    helpCreateName = parseJavascript(astRes.jsAst, seenEvent, finallyOptions, astRes.jsSource)
+    if(astRes.isSetup) 
+      parseSetupJavascript(astRes.jsAst, seenEvent, finallyOptions, astRes.jsSource ,res)
+    else helpCreateName = parseJavascript(astRes.jsAst, seenEvent, finallyOptions, astRes.jsSource)
   }
   if (astRes.templateAst) {
     parseTemplate(astRes.templateAst, seenEvent, finallyOptions)
